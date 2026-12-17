@@ -1,0 +1,152 @@
+@startuml
+skin rose
+left to right direction
+
+package "model" {
+  abstract class Componente {
+    # modelo : String
+    # marca : String
+    # precio : int
+    # consumoW : int
+    + Componente(modelo: String, marca: String, precio: int, consumoW: int)
+    + {abstract} calcularRendimiento() : int
+    + {abstract} getDetalleAtributo() : String
+    + getModelo() : String
+    + getMarca() : String
+    + getPrecio() : int
+    + getConsumoW() : int
+  }
+
+  class CPU {
+    - nucleos : int
+    + CPU(modelo: String, marca: String, precio: int, consumoW: int, nucleos: int)
+    + calcularRendimiento() : int
+    + getDetalleAtributo() : String
+    + getNucleos() : int
+  }
+
+  class GPU {
+    - vramGB : int
+    + GPU(modelo: String, marca: String, precio: int, consumoW: int, vramGB: int)
+    + calcularRendimiento() : int
+    + getDetalleAtributo() : String
+    + getVramGB() : int
+  }
+
+  class RAM {
+    - capacidadGB : int
+    + RAM(modelo: String, marca: String, precio: int, consumoW: int, capacidadGB: int)
+    + calcularRendimiento() : int
+    + getDetalleAtributo() : String
+    + getCapacidadGB() : int
+  }
+
+  class SSD {
+    - capacidadGB : int
+    + SSD(modelo: String, marca: String, precio: int, consumoW: int, capacidadGB: int)
+    + calcularRendimiento() : int
+    + getDetalleAtributo() : String
+    + getCapacidadGB() : int
+  }
+
+  class ComponenteFactory {
+    + {static} crearComponente(tipo: String, modelo: String, marca: String, precio: int, consumoW: int, atributoExtra: int) : Componente
+  }
+
+  class Computador {
+    - {static} COSTO_ARMADO : int = 15000
+    - nombre : String
+    - cpu : CPU
+    - ram : RAM
+    - gpu : GPU
+    - ssd : SSD
+    - Computador(builder: ComputadorBuilder)
+    + calcularPrecioFinal() : int
+    + calcularConsumoTotal() : int
+    + calcularFuenteRecomendada() : int
+    + calcularRendimientoTotal() : int
+    + determinarCategoria() : String
+    + toCSVFormat() : String
+    + getNombre() : String
+    + getCpu() : CPU
+    + getRam() : RAM
+    + getGpu() : GPU
+    + getSsd() : SSD
+  }
+
+  class ComputadorBuilder {
+    - nombre : String
+    - cpu : CPU
+    - ram : RAM
+    - gpu : GPU
+    - ssd : SSD
+    + ComputadorBuilder(nombre: String, cpu: CPU, ram: RAM)
+    + setGpu(gpu: GPU) : ComputadorBuilder
+    + setSsd(ssd: SSD) : ComputadorBuilder
+    + build() : Computador
+  }
+
+  class Cliente {
+    - nombre : String
+    - computadores : ArrayList<Computador>
+    + Cliente(nombre: String)
+    + agregarComputador(pc: Computador) : void
+    + tieneComputador(nombrePc: String) : boolean
+    + toCSVLine() : String
+    + getNombre() : String
+    + getComputadores() : ArrayList<Computador>
+  }
+}
+
+interface SistemaPCNorte {
+  + cargarDatos() : void
+  + iniciarSesion() : void
+  + ejecutarMenu() : void
+  + guardarDatos() : void
+}
+
+class SistemaPCNorteImpl {
+  - catalogo : ArrayList<Componente>
+  - clientes : ArrayList<Cliente>
+  - clienteActual : Cliente
+  + cargarDatos() : void
+  - cargarComponentes() : void
+  - cargarClientes() : void
+  - buscarComponente(modelo: String) : Componente
+  - buscarCliente(nombre: String) : Cliente
+  + iniciarSesion() : void
+  + ejecutarMenu() : void
+  - consultarCliente() : void
+  - cotizarPC() : void
+  - mostrarLinea(tipo: String, c: Componente) : void
+  - armarNuevoPC() : void
+  - elegirComponente(mensaje: String, lista: ArrayList<Componente>, opcional: boolean) : Componente
+  + guardarDatos() : void
+}
+
+class Main {
+  + {static} main(args: String[]) : void
+}
+
+Componente <|-- CPU
+Componente <|-- GPU
+Componente <|-- RAM
+Componente <|-- SSD
+
+ComponenteFactory ..> Componente : <<crea>>
+Computador +-- ComputadorBuilder
+ComputadorBuilder ..> Computador : <<construye>>
+
+Computador o-- "1" CPU
+Computador o-- "1" RAM
+Computador o-- "0..1" GPU
+Computador o-- "0..1" SSD
+
+Cliente "1" *-- "0..*" Computador
+
+SistemaPCNorte <|.. SistemaPCNorteImpl
+SistemaPCNorteImpl o-- "0..*" Componente
+SistemaPCNorteImpl o-- "0..*" Cliente
+Main ..> SistemaPCNorte : <<usa>>
+
+@enduml
